@@ -92,7 +92,26 @@ if (query.toUpperCase().startsWith("SELECT") && query.toUpperCase().contains("WH
                     }
                 }
 
-                return finalResult.length() == 0 ? "No data" : finalResult.toString();
+                if (finalResult.length() == 0) return "No data";
+
+
+String[] rows = finalResult.toString().split("\\|");
+
+
+java.util.Set<String> unique = new java.util.LinkedHashSet<>();
+for (String row : rows) {
+    if (!row.trim().isEmpty()) {
+        unique.add(row.trim());
+    }
+}
+
+
+StringBuilder finalOutput = new StringBuilder();
+for (String row : unique) {
+    finalOutput.append(row).append(" | ");
+}
+
+return finalOutput.toString();
             }
 
 if (query.toUpperCase().startsWith("INSERT")) {
