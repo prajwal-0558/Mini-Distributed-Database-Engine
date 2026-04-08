@@ -1,34 +1,31 @@
 package com.distributeddb.coordinator;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.net.Socket;
+import java.io.*;
+import java.net.*;
 
 public class ClientHandler extends Thread {
 
-    private Socket clientSocket;
+    private Socket client;
 
-    public ClientHandler(Socket socket) {
-        this.clientSocket = socket;
+    public ClientHandler(Socket s) {
+        this.client = s;
     }
 
-    @Override
     public void run() {
         try {
-            BufferedReader in =
-                new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-            PrintWriter out =
-                new PrintWriter(clientSocket.getOutputStream(), true);
+            BufferedReader in = new BufferedReader(
+                    new InputStreamReader(client.getInputStream()));
+
+            PrintWriter out = new PrintWriter(
+                    client.getOutputStream(), true);
 
             String query = in.readLine();
-            System.out.println("[Coordinator] Query received: " + query);
+            System.out.println("Received: " + query);
 
-            QueryRouter.sendToWorker(query, 8091);
+            String result = QueryRouter.route(query);
 
-            out.println("Query forwarded to worker successfully");
-
-            clientSocket.close();
+            out.println(result);
+            client.close();
 
         } catch (Exception e) {
             e.printStackTrace();

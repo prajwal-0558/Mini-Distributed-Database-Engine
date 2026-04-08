@@ -1,25 +1,36 @@
 package com.distributeddb.client;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.net.Socket;
+import java.io.*;
+import java.net.*;
 
 public class ClientApp {
+
     public static void main(String[] args) {
         try {
-            Socket socket = new Socket("localhost", 8090); // Coordinator port
+            Socket socket = new Socket("localhost", 8090);
 
-            PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-            BufferedReader in =
-                new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            BufferedReader console = new BufferedReader(
+                    new InputStreamReader(System.in));
 
-            out.println("SELECT * FROM students");
+            PrintWriter out = new PrintWriter(
+                    socket.getOutputStream(), true);
 
+            BufferedReader in = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream()));
+
+            
+            System.out.print("Enter query: ");
+            String query = console.readLine();
+
+       
+            out.println(query);
+
+       
             String response = in.readLine();
-            System.out.println("Client received: " + response);
+            System.out.println("Result: " + response);
 
             socket.close();
+
         } catch (Exception e) {
             e.printStackTrace();
         }
